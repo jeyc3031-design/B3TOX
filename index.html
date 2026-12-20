@@ -8,13 +8,13 @@
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,sans-serif;}
 body{margin:0;overflow:hidden;background:#090d16;color:#fff;touch-action:none;}
 #canvas-wrap{position:fixed;inset:0;z-index:1;}
-#top-bar{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:5px;z-index:12;flex-wrap:wrap;}
-.brand{background:rgba(9,13,22,0.88);border:1px solid #f59e0b;padding:5px 9px;border-radius:10px;font-weight:900;font-size:12px;color:#f59e0b;}
-select{background:rgba(15,23,42,0.92);color:#fff;border:1px solid #38bdf8;padding:5px 7px;border-radius:10px;font-weight:800;font-size:11px;outline:none;}
+#top-bar{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:4px;z-index:12;flex-wrap:wrap;}
+.brand{background:rgba(9,13,22,0.9);border:1px solid #f59e0b;padding:5px 8px;border-radius:10px;font-weight:900;font-size:11px;color:#f59e0b;}
+select{background:rgba(15,23,42,0.95);color:#fff;border:1px solid #38bdf8;padding:5px 6px;border-radius:10px;font-weight:800;font-size:11px;outline:none;}
 #radio-select{border-color:#a855f7;}
-#btn-tienda{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:6px 11px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;}
-#hud{position:fixed;top:48px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:11;gap:6px;}
-.pill{background:rgba(15,23,42,0.85);border:1px solid #334155;padding:5px 10px;border-radius:10px;font-weight:800;font-size:11px;}
+#btn-tienda{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:6px 10px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;}
+#hud{position:fixed;top:52px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:11;gap:6px;}
+.pill{background:rgba(15,23,42,0.88);border:1px solid #334155;padding:5px 10px;border-radius:10px;font-weight:800;font-size:11px;}
 #joy-zone{position:fixed;bottom:24px;left:22px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.28);z-index:12;}
 #joy-knob{position:absolute;top:34px;left:34px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.55);}
 #btn-fire{position:fixed;bottom:28px;right:22px;width:82px;height:82px;border-radius:50%;background:radial-gradient(#ef4444,#b91c1c);border:3px solid #fca5a5;color:#fff;font-weight:900;font-size:13px;z-index:12;}
@@ -82,49 +82,24 @@ select{background:rgba(15,23,42,0.92);color:#fff;border:1px solid #38bdf8;paddin
     <div id="shop-list"></div>
   </div>
 </div>
-<script src="https://cloudflare.com"></script>
 <script>
-let audioCtx = null, radioTimer = null, radioPaso = 0;
-const EMISORAS = {
-  rap: { tempo: 160, kick: "1000001010000000", snare: "0000100000001000", notas: [110,0,110,130.8,0,98,0,110,110,0,146.8,130.8,0,98,0,0], wave: "sawtooth" },
-  rock80: { tempo: 120, kick: "1000100010001000", snare: "0010001000100010", notas: [164.8,164.8,196,220,164.8,164.8,246.9,220,196,196,220,246.9,293.6,246.9,220,196], wave: "square" },
-  reggaeton: { tempo: 155, kick: "1000100010001000", snare: "0001001000010010", notas: [130.8,0,0,155.5,0,0,130.8,0,174.6,0,0,155.5,0,0,116.5,0], wave: "triangle" },
-  trance: { tempo: 108, kick: "1000100010001000", snare: "0010001000100010", notas: [220,330,440,330,261.6,392,523.2,392,196,293.6,392,293.6,246.9,370,493.8,370], wave: "sawtooth" },
-  champeta: { tempo: 138, kick: "1001001010010010", snare: "0010010000100100", notas: [261.6,329.6,392,329.6,293.6,349.2,440,349.2,261.6,329.6,392,523.2,440,392,329.6,293.6], wave: "square" }
-};
-
-function tocarPulsoRadio(cfg, step){
-  if(!audioCtx) return;
-  const now = audioCtx.currentTime;
-  if(cfg.kick[step] === "1"){
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-    g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.14);
-  }
-  if(cfg.snare[step] === "1"){
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = "triangle"; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
-    g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.1);
-  }
-  const freq = cfg.notas[step];
-  if(freq > 0){
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = cfg.wave; osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.13);
-  }
-}
-
+const s3d = document.createElement("script");
+s3d.src = "https:" + "https://cloudflare.com";
+s3d.onload = iniciarJuego3D;
+document.head.appendChild(s3d);
+</script>
+<script>
+// Reproductor de Radio Real (lee archivos .mp3 subidos a tu repositorio B3TOX: rap.mp3, rock80.mp3, reggaeton.mp3, trance.mp3, champeta.mp3)
+const radioAudio = new Audio();
+radioAudio.loop = true;
 function cambiarRadio(est){
-  if(radioTimer){ clearInterval(radioTimer); radioTimer = null; }
+  radioAudio.pause();
   if(est === "off") return;
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if(audioCtx.state === "suspended") audioCtx.resume();
-  const cfg = EMISORAS[est];
-  radioPaso = 0;
-  radioTimer = setInterval(() => { tocarPulsoRadio(cfg, radioPaso); radioPaso = (radioPaso + 1) % 16; }, cfg.tempo);
+  radioAudio.src = est + ".mp3";
+  radioAudio.play().catch(() => {
+    alert("Sube un archivo llamado '" + est + ".mp3' a tu carpeta B3TOX en GitHub para escuchar tu propia canción real de " + est.toUpperCase() + ".");
+    document.getElementById("radio-select").value = "off";
+  });
 }
 
 const CATALOGO = {
@@ -168,25 +143,16 @@ let dinero = parseInt(localStorage.getItem("b3tox_money") || "500");
 let owned = JSON.parse(localStorage.getItem("b3tox_owned") || '["pistol","ropa_base","sin_escudo","sin_poder"]');
 let eq = JSON.parse(localStorage.getItem("b3tox_eq") || '{"armas":"pistol","ropa":"ropa_base","inmunidad":"sin_escudo","poderes":"sin_poder"}');
 let tabActual = "armas", disparando = false, ultimoDisparo = 0, enAuto = null;
+let scene, camera, renderer, cityGroup, playerMesh, auraMesh, cajasEdificios = [];
+const player = { x: 0, z: 12, ang: 0, hp: 100 };
+const autos = [], peatones = [], balas = [], rayos = [];
+
 function getItem(cat){ return CATALOGO[cat].find(x => x.id === eq[cat]) || CATALOGO[cat][0]; }
 function guardar(){
   localStorage.setItem("b3tox_money", dinero);
   localStorage.setItem("b3tox_owned", JSON.stringify(owned));
   localStorage.setItem("b3tox_eq", JSON.stringify(eq));
 }
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.5, 450);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-document.getElementById("canvas-wrap").appendChild(renderer.domElement);
-window.addEventListener("resize", () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
-
-const ambLight = new THREE.AmbientLight(0xffffff, 0.75); scene.add(ambLight);
-const dirLight = new THREE.DirectionalLight(0xffffff, 0.9); dirLight.position.set(60, 120, 40); scene.add(dirLight);
-const cityGroup = new THREE.Group(); scene.add(cityGroup);
-let cajasEdificios = [];
 
 function crearHumano3D(colorRopa, esMujer, esEnemigo){
   const g = new THREE.Group();
@@ -218,6 +184,7 @@ function crearAuto3D(colorAuto){
 }
 
 function cambiarCiudad(nombre){
+  if(!scene) return;
   const cfg = CIUDADES[nombre] || CIUDADES["Dubai"];
   scene.background = new THREE.Color(cfg.cielo);
   scene.fog = new THREE.Fog(cfg.niebla, 70, 260);
@@ -261,29 +228,41 @@ function cambiarCiudad(nombre){
   );
   hito.position.set(0, 26, -32); cityGroup.add(hito);
 }
-cambiarCiudad("Dubai");
 
-const playerMesh = crearHumano3D(getItem("ropa").colorTraje, false, false);
-scene.add(playerMesh);
-const auraMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
-auraMesh.rotation.x = -Math.PI/2; auraMesh.position.y = 0.15; auraMesh.visible = false; scene.add(auraMesh);
+function iniciarJuego3D(){
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.5, 450);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  document.getElementById("canvas-wrap").appendChild(renderer.domElement);
+  window.addEventListener("resize", () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-const player = { x: 0, z: 12, ang: 0, hp: 100 };
-const autos = [], peatones = [], balas = [], rayos = [];
-const coloresAuto = [0xef4444, 0x38bdf8, 0xf59e0b, 0x10b981, 0xe2e8f0, 0xa855f7];
-for(let i=0;i<8;i++){
-  const car = crearAuto3D(coloresAuto[i % coloresAuto.length]);
-  car.position.set(-120 + i*40, 0, (i%2===0 ? -40 : 40));
-  scene.add(car);
-  autos.push({ mesh: car, axis: i%2===0 ? "x" : "z", dir: i%2===0 ? 1 : -1, speed: 0.35 });
-}
-for(let i=0;i<18;i++){
-  const esMujer = i % 2 === 0;
-  const esEnemigo = i % 3 === 0;
-  const p = crearHumano3D(esEnemigo ? 0xdc2626 : (esMujer ? 0xf472b6 : 0x38bdf8), esMujer, esEnemigo);
-  p.position.set(-100 + Math.random()*200, 0, -100 + Math.random()*200);
-  scene.add(p);
-  peatones.push({ mesh: p, esEnemigo, hp: 90, ang: Math.random()*Math.PI*2, speed: esEnemigo ? 0.16 : 0.09 });
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9); dirLight.position.set(60, 120, 40); scene.add(dirLight);
+  cityGroup = new THREE.Group(); scene.add(cityGroup);
+  cambiarCiudad("Dubai");
+
+  playerMesh = crearHumano3D(getItem("ropa").colorTraje, false, false);
+  scene.add(playerMesh);
+  auraMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+  auraMesh.rotation.x = -Math.PI/2; auraMesh.position.y = 0.15; auraMesh.visible = false; scene.add(auraMesh);
+
+  const coloresAuto = [0xef4444, 0x38bdf8, 0xf59e0b, 0x10b981, 0xe2e8f0, 0xa855f7];
+  for(let i=0;i<8;i++){
+    const car = crearAuto3D(coloresAuto[i % coloresAuto.length]);
+    car.position.set(-120 + i*40, 0, (i%2===0 ? -40 : 40));
+    scene.add(car);
+    autos.push({ mesh: car, axis: i%2===0 ? "x" : "z", dir: i%2===0 ? 1 : -1, speed: 0.35 });
+  }
+  for(let i=0;i<18;i++){
+    const esMujer = i % 2 === 0, esEnemigo = i % 3 === 0;
+    const p = crearHumano3D(esEnemigo ? 0xdc2626 : (esMujer ? 0xf472b6 : 0x38bdf8), esMujer, esEnemigo);
+    p.position.set(-100 + Math.random()*200, 0, -100 + Math.random()*200);
+    scene.add(p);
+    peatones.push({ mesh: p, esEnemigo, hp: 90, ang: Math.random()*Math.PI*2, speed: esEnemigo ? 0.16 : 0.09 });
+  }
+  animar();
 }
 let joy = { active:false, dx:0, dy:0 };
 const jZone = document.getElementById("joy-zone"), jKnob = document.getElementById("joy-knob");
@@ -337,7 +316,7 @@ function cerrarTienda(){ document.getElementById("shop-modal").style.display = "
 function equiparItem(cat, id){
   eq[cat] = id;
   const ropa = getItem("ropa");
-  playerMesh.userData.torso.material.color.setHex(ropa.colorTraje);
+  if(playerMesh) playerMesh.userData.torso.material.color.setHex(ropa.colorTraje);
   if(cat === "ropa") player.hp = ropa.maxHp;
   guardar(); abrirTienda(cat);
 }
@@ -442,7 +421,6 @@ function animar(){
   document.getElementById("ui-weapon").innerText = "🔫 " + arma.nombre;
   renderer.render(scene, camera);
 }
-animar();
 </script>
 </body>
 </html>
