@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>B3TOX 💀</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,sans-serif;}
+body{margin:0;overflow:hidden;background:#090d16;color:#fff;touch-action:none;}
+canvas{display:block;width:100vw;height:100vh;}
+#brand-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(9,13,22,0.9);border:1px solid #f59e0b;padding:3px 14px;border-radius:99px;font-weight:900;font-size:13px;letter-spacing:1.5px;color:#f59e0b;z-index:11;pointer-events:none;}
+#hud{position:fixed;top:38px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:6px;}
+.pill{background:rgba(15,23,42,0.88);border:1px solid #334155;padding:6px 10px;border-radius:12px;font-weight:800;font-size:12px;display:flex;align-items:center;gap:5px;}
+#btn-tienda{pointer-events:auto;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:8px 13px;border-radius:12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,0.45);}
+#joy-zone{position:fixed;bottom:24px;left:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);z-index:10;}
+#joy-knob{position:absolute;top:35px;left:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.45);}
+#btn-fire{position:fixed;bottom:30px;right:24px;width:84px;height:84px;border-radius:50%;background:radial-gradient(#ef4444,#b91c1c);border:3px solid #fca5a5;color:#fff;font-weight:900;font-size:14px;z-index:10;box-shadow:0 6px 18px rgba(239,68,68,0.5);}
+#btn-fire:active{transform:scale(0.92);}
+#btn-kame{position:fixed;bottom:126px;right:32px;width:68px;height:68px;border-radius:50%;background:radial-gradient(#38bdf8,#0284c7);border:3px solid #bae6fd;color:#fff;font-weight:900;font-size:11px;z-index:10;box-shadow:0 0 18px #38bdf8;display:none;}
+#shop-modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:30;display:none;overflow-y:auto;padding:14px;}
+.shop-box{max-width:500px;margin:auto;background:#1e293b;border:1px solid #475569;border-radius:16px;padding:14px;}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
+.tab-btn{background:#0f172a;color:#94a3b8;border:1px solid #334155;padding:8px 4px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;}
+.tab-btn.active{background:#f59e0b;color:#000;border-color:#f59e0b;}
+.w-card{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.w-card.vip{border-color:#f59e0b;background:linear-gradient(135deg,#0f172a,#291d0a);}
+.bar-bg{width:105px;height:7px;background:#334155;border-radius:99px;overflow:hidden;margin-top:4px;}
+.bar-fill{height:100%;background:#10b981;}
+.btn-buy{background:#10b981;color:#000;border:none;padding:8px 11px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;white-space:nowrap;}
+.btn-vip{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;}
+.btn-eq{background:#3b82f6;color:#fff;}
+</style>
+</head>
+<body>
+<div id="brand-bar">B3TOX 💀 · NIVEL <span id="ui-lvl">1</span></div>
+<div id="hud">
+  <div class="pill">❤️ <span id="ui-hp">100</span> &nbsp;|&nbsp; 💵 $<span id="ui-money">500</span></div>
+  <div class="pill" id="ui-weapon">🔫 Pistola</div>
+  <button id="btn-tienda" onclick="abrirTienda('armas')">🛒 TIENDA</button>
+</div>
+<canvas id="game"></canvas>
+<div id="joy-zone"><div id="joy-knob"></div></div>
+<button id="btn-kame" onclick="lanzarKame()">⚡ KAME</button>
+<button id="btn-fire" ontouchstart="disparando=true" ontouchend="disparando=false" onmousedown="disparando=true" onmouseup="disparando=false">FUEGO</button>
+
+<div id="shop-modal">
+  <div class="shop-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:17px;color:#f59e0b;">🛒 TIENDA DE PODER B3TOX 💀</h2>
+      <button onclick="cerrarTienda()" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;">✕ Cerrar</button>
+    </div>
+    <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px;">Dinero del juego: <strong style="color:#10b981;">$<span id="shop-money">500</span></strong> · Equípate para dominar la ciudad</p>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-armas" onclick="abrirTienda('armas')">🔫 Armas</button>
+      <button class="tab-btn" id="tab-ropa" onclick="abrirTienda('ropa')">👕 Ropa</button>
+      <button class="tab-btn" id="tab-inmunidad" onclick="abrirTienda('inmunidad')">🛡️ Escudo</button>
+      <button class="tab-btn" id="tab-poderes" onclick="abrirTienda('poderes')">⚡ Goku</button>
+    </div>
+    <div id="shop-list"></div>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener("resize", resize); resize();
+
+const CATALOGO = {
+  armas: [
+    { id:"pistol", nombre:"Pistola 9mm", desc:"Arma inicial estándar", poder:20, dano:25, cadencia:320, vel:11, color:"#facc15", rafaga:1, precio:0, vip:false },
+    { id:"uzi", nombre:"Subfusil UZI", desc:"Ráfaga rápida urbana", poder:45, dano:24, cadencia:120, vel:13, color:"#38bdf8", rafaga:1, precio:700, vip:false },
+    { id:"ak47", nombre:"Rifle Asalto AK-47", desc:"Alto impacto y alcance", poder:75, dano:52, cadencia:140, vel:15, color:"#4ade80", rafaga:1, precio:2500, vip:false },
+    { id:"elite_gun", nombre:"Cañón Élite B3TOX", desc:"Triple disparo perforante", poder:92, dano:95, cadencia:150, vel:18, color:"#f43f5e", rafaga:3, precio:4.99, vip:true },
+    { id:"minigun", nombre:"Minigun Plasma Dios", desc:"Destrucción masiva imparable", poder:100, dano:140, cadencia:90, vel:20, color:"#c084fc", rafaga:5, precio:9.99, vip:true }
+  ],
+  ropa: [
+    { id:"ropa_base", nombre:"Ropa Urbana Básica", desc:"100 HP máximos", poder:15, maxHp:100, speedBonus:0, colorTraje:"#3b82f6", precio:0, vip:false },
+    { id:"chaleco", nombre:"Chaleco Táctico Negro", desc:"160 HP + Velocidad ligera", poder:50, maxHp:160, speedBonus:0.5, colorTraje:"#1e293b", precio:1200, vip:false },
+    { id:"kevlar_vip", nombre:"Traje Blindado Kevlar", desc:"240 HP + Velocidad +1.0", poder:80, maxHp:240, speedBonus:1.0, colorTraje:"#10b981", precio:2.99, vip:true },
+    { id:"armadura_oro", nombre:"Armadura Cibernética Oro", desc:"350 HP + Blindaje pesado", poder:100, maxHp:350, speedBonus:1.4, colorTraje:"#f59e0b", precio:6.99, vip:true }
+  ],
+  inmunidad: [
+    { id:"sin_escudo", nombre:"Sin Protección Extra", desc:"Recibes 100% del daño", poder:10, reduccion:0, regen:0, precio:0, vip:false },
+    { id:"escudo_plata", nombre:"Campo Energía 50%", desc:"Reduce daño 50% + Regen lenta", poder:60, reduccion:0.50, regen:0.04, precio:3.99, vip:true },
+    { id:"inmortal_vip", nombre:"Inmunidad Total B3TOX", desc:"Reduce daño 88% + Regen rápida", poder:100, reduccion:0.88, regen:0.15, precio:7.99, vip:true }
+  ],
+  poderes: [
+    { id:"sin_poder", nombre:"Sin Ki Desbloqueado", desc:"Combate físico normal", poder:10, multDano:1, kame:false, aura:"", precio:0, vip:false },
+    { id:"ssj_aura", nombre:"Aura Super Saiyajin", desc:"Daño x2 + Velocidad + Aura Dorada", poder:85, multDano:2.0, kame:false, aura:"#facc15", precio:5.99, vip:true },
+    { id:"kamehameha", nombre:"Modo Dios + Kamehameha", desc:"Daño x3 + Rayo Kamehameha", poder:100, multDano:3.0, kame:true, aura:"#38bdf8", precio:8.99, vip:true }
+  ]
+};
+
+let dinero = parseInt(localStorage.getItem("b3tox_money") || "500");
+let kills = parseInt(localStorage.getItem("b3tox_kills") || "0");
+let owned = JSON.parse(localStorage.getItem("b3tox_owned") || '["pistol","ropa_base","sin_escudo","sin_poder"]');
+let eq = JSON.parse(localStorage.getItem("b3tox_eq") || '{"armas":"pistol","ropa":"ropa_base","inmunidad":"sin_escudo","poderes":"sin_poder"}');
+let tabActual = "armas", disparando = false, ultimoDisparo = 0, ultimoKame = 0;
+
+function getItem(cat){ return CATALOGO[cat].find(x => x.id === eq[cat]) || CATALOGO[cat][0]; }
+function guardar(){
+  localStorage.setItem("b3tox_money", dinero);
+  localStorage.setItem("b3tox_kills", kills);
+  localStorage.setItem("b3tox_owned", JSON.stringify(owned));
+  localStorage.setItem("b3tox_eq", JSON.stringify(eq));
+}
+
+const player = { x: 1000, y: 1000, r: 16, ang: 0, hp: 100 };
+const balas = [], rayos = [], enemigos = [], billetes = [];
+const edificios = [
+  {x:650,y:650,w:220,h:180},{x:1150,y:650,w:240,h:180},
+  {x:650,y:1150,w:220,h:220},{x:1150,y:1150,w:240,h:220},
+  {x:300,y:850,w:180,h:260},{x:1520,y:850,w:180,h:260}
+];
+
+function nivelCiudad(){ return 1 + Math.floor(kills / 6); }
+for(let i=0;i<10;i++) spawnEnemigo();
+function spawnEnemigo(){
+  const lvl = nivelCiudad();
+  enemigos.push({
+    x: 350 + Math.random()*1300, y: 350 + Math.random()*1300,
+    r: 15, hp: 70 + lvl*25, maxHp: 70 + lvl*25,
+    speed: Math.min(3.3, 1.3 + lvl*0.18),
+    dano: 0.25 + lvl*0.08
+  });
+}
+
+let joy = { active:false, dx:0, dy:0 };
+const jZone = document.getElementById("joy-zone"), jKnob = document.getElementById("joy-knob");
+function moverJoy(e){
+  const t = e.touches ? e.touches[0] : e;
+  const rect = jZone.getBoundingClientRect();
+  const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+  let dx = t.clientX - cx, dy = t.clientY - cy;
+  const dist = Math.hypot(dx, dy), max = 40;
+  if(dist > max){ dx = (dx/dist)*max; dy = (dy/dist)*max; }
+  jKnob.style.transform = `translate(${dx}px,${dy}px)`;
+  joy.dx = dx / max; joy.dy = dy / max;
+}
+jZone.addEventListener("touchstart", e => { joy.active=true; moverJoy(e); });
+jZone.addEventListener("touchmove", e => { if(joy.active) moverJoy(e); });
+jZone.addEventListener("touchend", () => { joy.active=false; joy.dx=0; joy.dy=0; jKnob.style.transform="translate(0,0)"; });
+function abrirTienda(cat){
+  tabActual = cat || tabActual;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabActual).classList.add("active");
+  document.getElementById("shop-money").innerText = dinero;
+  document.getElementById("shop-list").innerHTML = CATALOGO[tabActual].map(it => {
+    const tiene = owned.includes(it.id);
+    const puesto = eq[tabActual] === it.id;
+    let btn = "";
+    if(puesto) btn = `<button class="btn-buy btn-eq">EQUIPADO</button>`;
+    else if(tiene) btn = `<button class="btn-buy" onclick="equiparItem('${tabActual}','${it.id}')">EQUIPAR</button>`;
+    else if(it.vip) btn = `<button class="btn-buy btn-vip" onclick="comprarReal('${tabActual}','${it.id}',${it.precio})">💳 $${it.precio} USD</button>`;
+    else btn = `<button class="btn-buy" onclick="comprarJuego('${tabActual}','${it.id}',${it.precio})">💵 $${it.precio}</button>`;
+    return `<div class="w-card ${it.vip?'vip':''}">
+      <div><strong>${it.nombre}</strong><br><small style="color:#94a3b8;">${it.desc}</small>
+      <div class="bar-bg"><div class="bar-fill" style="width:${it.poder}%;background:${it.vip?'#f59e0b':'#10b981'}"></div></div></div>
+      ${btn}
+    </div>`;
+  }).join("");
+  document.getElementById("shop-modal").style.display = "block";
+}
+function cerrarTienda(){ document.getElementById("shop-modal").style.display = "none"; }
+function equiparItem(cat, id){
+  eq[cat] = id;
+  if(cat === "ropa") player.hp = getItem("ropa").maxHp;
+  guardar(); abrirTienda(cat);
+}
+function comprarJuego(cat, id, precio){
+  if(dinero >= precio){ dinero -= precio; owned.push(id); equiparItem(cat, id); }
+  else alert("Dinero insuficiente. ¡Derrota más enemigos o adquiere equipo Élite en la tienda!");
+}
+function comprarReal(cat, id, usd){
+  alert("Pasarela Google Play / App Store ($" + usd + " USD). ¡Activado en modo prueba para que sientas su poder!");
+  owned.push(id); equiparItem(cat, id);
+}
+
+function lanzarKame(){
+  if(Date.now() - ultimoKame < 3500) return;
+  ultimoKame = Date.now();
+  rayos.push({ x:player.x, y:player.y, ang:player.ang, vida:22 });
+  enemigos.forEach(e => {
+    const dx = e.x - player.x, dy = e.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    const diffAng = Math.abs(Math.atan2(dy, dx) - player.ang);
+    if(dist < 480 && (diffAng < 0.35 || diffAng > Math.PI*2 - 0.35)) e.hp -= 500;
+  });
+}
+
+function colisionEdificio(x, y, r){
+  return edificios.some(b => x+r > b.x && x-r < b.x+b.w && y+r > b.y && y-r < b.y+b.h);
+}
+
+function update(){
+  const arma = getItem("armas"), ropa = getItem("ropa"), esc = getItem("inmunidad"), poder = getItem("poderes");
+  document.getElementById("btn-kame").style.display = poder.kame ? "block" : "none";
+
+  if(player.hp < ropa.maxHp) player.hp = Math.min(ropa.maxHp, player.hp + esc.regen);
+  const velTotal = 3.5 + ropa.speedBonus + (poder.aura ? 1.1 : 0);
+  const nx = player.x + joy.dx * velTotal, ny = player.y + joy.dy * velTotal;
+  if(!colisionEdificio(nx, player.y, player.r)) player.x = Math.max(40, Math.min(1960, nx));
+  if(!colisionEdificio(player.x, ny, player.r)) player.y = Math.max(40, Math.min(1960, ny));
+  if(Math.hypot(joy.dx, joy.dy) > 0.1) player.ang = Math.atan2(joy.dy, joy.dx);
+
+  if(disparando && Date.now() - ultimoDisparo > arma.cadencia){
+    ultimoDisparo = Date.now();
+    for(let i=0;i<arma.rafaga;i++){
+      const spread = (i - (arma.rafaga-1)/2) * 0.11;
+      balas.push({ x:player.x, y:player.y, vx:Math.cos(player.ang+spread)*arma.vel, vy:Math.sin(player.ang+spread)*arma.vel, dano:arma.dano*poder.multDano, color:arma.color, vida:48 });
+    }
+  }
+
+  for(let i=balas.length-1;i>=0;i--){
+    const b = balas[i]; b.x += b.vx; b.y += b.vy; b.vida--;
+    if(b.vida<=0 || colisionEdificio(b.x, b.y, 4)){ balas.splice(i,1); continue; }
+    for(let j=enemigos.length-1;j>=0;j--){
+      const e = enemigos[j];
+      if(Math.hypot(b.x-e.x, b.y-e.y) < e.r+5){ e.hp -= b.dano; balas.splice(i,1); break; }
+    }
+  }
+
+  for(let j=enemigos.length-1;j>=0;j--){
+    const e = enemigos[j];
+    if(e.hp <= 0){
+      kills++;
+      billetes.push({ x:e.x, y:e.y, val: 140 + Math.floor(Math.random()*160) });
+      enemigos.splice(j,1); guardar(); setTimeout(spawnEnemigo, 1800); continue;
+    }
+    const d = Math.hypot(player.x-e.x, player.y-e.y);
+    if(d < 460 && d > 24){
+      const a = Math.atan2(player.y-e.y, player.x-e.x);
+      const ex = e.x + Math.cos(a)*e.speed, ey = e.y + Math.sin(a)*e.speed;
+      if(!colisionEdificio(ex, e.y, e.r)) e.x = ex;
+      if(!colisionEdificio(e.x, ey, e.r)) e.y = ey;
+    }
+    if(d <= 28){
+      player.hp -= e.dano * (1 - esc.reduccion);
+      if(player.hp <= 0){
+        alert("💀 ¡Has caído en B3TOX! Mejora tu ropa, escudo o poderes en la Tienda.");
+        player.hp = ropa.maxHp; player.x = 1000; player.y = 1000;
+      }
+    }
+  }
+
+  for(let i=billetes.length-1;i>=0;i--){
+    if(Math.hypot(player.x-billetes[i].x, player.y-billetes[i].y) < 32){
+      dinero += billetes[i].val; guardar(); billetes.splice(i,1);
+    }
+  }
+  for(let i=rayos.length-1;i>=0;i--){ rayos[i].vida--; if(rayos[i].vida<=0) rayos.splice(i,1); }
+
+  document.getElementById("ui-lvl").innerText = nivelCiudad();
+  document.getElementById("ui-hp").innerText = Math.ceil(player.hp) + "/" + ropa.maxHp;
+  document.getElementById("ui-money").innerText = dinero;
+  document.getElementById("ui-weapon").innerText = "🔫 " + arma.nombre;
+}
+
+function draw(){
+  const ropa = getItem("ropa"), esc = getItem("inmunidad"), poder = getItem("poderes");
+  ctx.fillStyle = "#1f2937"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.save(); ctx.translate(canvas.width/2 - player.x, canvas.height/2 - player.y);
+
+  ctx.strokeStyle = "#374151"; ctx.lineWidth = 2;
+  for(let x=0;x<=2000;x+=100){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,2000); ctx.stroke(); }
+  for(let y=0;y<=2000;y+=100){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(2000,y); ctx.stroke(); }
+
+  edificios.forEach(b => {
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = "#475569"; ctx.strokeRect(b.x, b.y, b.w, b.h);
+  });
+
+  billetes.forEach(m => {
+    ctx.fillStyle = "#10b981"; ctx.fillRect(m.x-10, m.y-6, 20, 12);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.fillText("$", m.x-3, m.y+4);
+  });
+
+  enemigos.forEach(e => {
+    ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#000"; ctx.fillRect(e.x-15, e.y-24, 30, 4);
+    ctx.fillStyle = "#22c55e"; ctx.fillRect(e.x-15, e.y-24, 30*(e.hp/e.maxHp), 4);
+  });
+
+  rayos.forEach(r => {
+    ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.ang);
+    ctx.fillStyle = "rgba(56,189,248,0.75)"; ctx.fillRect(10, -22, 480, 44);
+    ctx.fillStyle = "#fff"; ctx.fillRect(10, -10, 480, 20);
+    ctx.restore();
+  });
+
+  balas.forEach(b => { ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI*2); ctx.fill(); });
+
+  if(poder.aura){
+    ctx.strokeStyle = poder.aura; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 8 + Math.sin(Date.now()/70)*3, 0, Math.PI*2); ctx.stroke();
+  }
+  if(esc.reduccion > 0){
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 14, 0, Math.PI*2); ctx.stroke();
+  }
+
+  ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.ang);
+  ctx.fillStyle = ropa.colorTraje; ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#e2e8f0"; ctx.fillRect(8, -4, 16, 8);
+  ctx.restore();
+
+  ctx.restore();
+  update();
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
