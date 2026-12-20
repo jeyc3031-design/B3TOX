@@ -3,53 +3,76 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>B3TOX 💀</title>
+<title>B3TOX 💀 3D</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,sans-serif;}
 body{margin:0;overflow:hidden;background:#090d16;color:#fff;touch-action:none;}
-canvas{display:block;width:100vw;height:100vh;}
-#brand-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(9,13,22,0.9);border:1px solid #f59e0b;padding:3px 14px;border-radius:99px;font-weight:900;font-size:13px;letter-spacing:1.5px;color:#f59e0b;z-index:11;pointer-events:none;}
-#hud{position:fixed;top:38px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10;gap:6px;}
-.pill{background:rgba(15,23,42,0.88);border:1px solid #334155;padding:6px 10px;border-radius:12px;font-weight:800;font-size:12px;display:flex;align-items:center;gap:5px;}
-#btn-tienda{pointer-events:auto;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:8px 13px;border-radius:12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,0.45);}
-#joy-zone{position:fixed;bottom:24px;left:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);z-index:10;}
-#joy-knob{position:absolute;top:35px;left:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.45);}
-#btn-fire{position:fixed;bottom:30px;right:24px;width:84px;height:84px;border-radius:50%;background:radial-gradient(#ef4444,#b91c1c);border:3px solid #fca5a5;color:#fff;font-weight:900;font-size:14px;z-index:10;box-shadow:0 6px 18px rgba(239,68,68,0.5);}
-#btn-fire:active{transform:scale(0.92);}
-#btn-kame{position:fixed;bottom:126px;right:32px;width:68px;height:68px;border-radius:50%;background:radial-gradient(#38bdf8,#0284c7);border:3px solid #bae6fd;color:#fff;font-weight:900;font-size:11px;z-index:10;box-shadow:0 0 18px #38bdf8;display:none;}
+#canvas-wrap{position:fixed;inset:0;z-index:1;}
+#top-bar{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:5px;z-index:12;flex-wrap:wrap;}
+.brand{background:rgba(9,13,22,0.88);border:1px solid #f59e0b;padding:5px 9px;border-radius:10px;font-weight:900;font-size:12px;color:#f59e0b;}
+select{background:rgba(15,23,42,0.92);color:#fff;border:1px solid #38bdf8;padding:5px 7px;border-radius:10px;font-weight:800;font-size:11px;outline:none;}
+#radio-select{border-color:#a855f7;}
+#btn-tienda{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:6px 11px;border-radius:10px;font-weight:900;font-size:11px;cursor:pointer;}
+#hud{position:fixed;top:48px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:11;gap:6px;}
+.pill{background:rgba(15,23,42,0.85);border:1px solid #334155;padding:5px 10px;border-radius:10px;font-weight:800;font-size:11px;}
+#joy-zone{position:fixed;bottom:24px;left:22px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.28);z-index:12;}
+#joy-knob{position:absolute;top:34px;left:34px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.55);}
+#btn-fire{position:fixed;bottom:28px;right:22px;width:82px;height:82px;border-radius:50%;background:radial-gradient(#ef4444,#b91c1c);border:3px solid #fca5a5;color:#fff;font-weight:900;font-size:13px;z-index:12;}
+#btn-car{position:fixed;bottom:120px;right:28px;width:68px;height:68px;border-radius:50%;background:radial-gradient(#10b981,#047857);border:2px solid #6ee7b7;color:#fff;font-weight:900;font-size:11px;z-index:12;}
+#btn-kame{position:fixed;bottom:198px;right:28px;width:68px;height:68px;border-radius:50%;background:radial-gradient(#38bdf8,#0284c7);border:2px solid #bae6fd;color:#fff;font-weight:900;font-size:11px;z-index:12;display:none;}
 #shop-modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:30;display:none;overflow-y:auto;padding:14px;}
 .shop-box{max-width:500px;margin:auto;background:#1e293b;border:1px solid #475569;border-radius:16px;padding:14px;}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
-.tab-btn{background:#0f172a;color:#94a3b8;border:1px solid #334155;padding:8px 4px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;}
+.tab-btn{background:#0f172a;color:#94a3b8;border:1px solid #334155;padding:8px 4px;border-radius:10px;font-weight:800;font-size:11px;}
 .tab-btn.active{background:#f59e0b;color:#000;border-color:#f59e0b;}
-.w-card{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.w-card{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .w-card.vip{border-color:#f59e0b;background:linear-gradient(135deg,#0f172a,#291d0a);}
-.bar-bg{width:105px;height:7px;background:#334155;border-radius:99px;overflow:hidden;margin-top:4px;}
-.bar-fill{height:100%;background:#10b981;}
-.btn-buy{background:#10b981;color:#000;border:none;padding:8px 11px;border-radius:8px;font-weight:900;font-size:11px;cursor:pointer;white-space:nowrap;}
-.btn-vip{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000;}
+.btn-buy{background:#10b981;color:#000;border:none;padding:8px 10px;border-radius:8px;font-weight:900;font-size:11px;}
+.btn-vip{background:#f59e0b;color:#000;}
 .btn-eq{background:#3b82f6;color:#fff;}
 </style>
 </head>
 <body>
-<div id="brand-bar">B3TOX 💀 · NIVEL <span id="ui-lvl">1</span></div>
-<div id="hud">
-  <div class="pill">❤️ <span id="ui-hp">100</span> &nbsp;|&nbsp; 💵 $<span id="ui-money">500</span></div>
-  <div class="pill" id="ui-weapon">🔫 Pistola</div>
+<div id="canvas-wrap"></div>
+<div id="top-bar">
+  <div class="brand">B3TOX 💀</div>
+  <select id="city-select" onchange="cambiarCiudad(this.value)">
+    <option value="Dubai">🇦🇪 Dubái</option>
+    <option value="New York">🇺🇸 New York</option>
+    <option value="Paris">🇫🇷 París</option>
+    <option value="Madrid">🇪🇸 Madrid</option>
+    <option value="Barranquilla">🇨🇴 Barranquilla</option>
+    <option value="Miami">🌴 Miami</option>
+    <option value="California">☀️ California</option>
+    <option value="Canada">🇨🇦 Canadá</option>
+    <option value="Mexico">🇲🇽 México</option>
+  </select>
+  <select id="radio-select" onchange="cambiarRadio(this.value)">
+    <option value="off">🔇 Radio Off</option>
+    <option value="rap">🎤 Rap</option>
+    <option value="rock80">🎸 Rock 80's</option>
+    <option value="reggaeton">🔥 Reggaetón</option>
+    <option value="trance">🎧 Trance</option>
+    <option value="champeta">🇨🇴 Champeta</option>
+  </select>
   <button id="btn-tienda" onclick="abrirTienda('armas')">🛒 TIENDA</button>
 </div>
-<canvas id="game"></canvas>
+<div id="hud">
+  <div class="pill">❤️ <span id="ui-hp">100</span> | 💵 $<span id="ui-money">500</span></div>
+  <div class="pill" id="ui-weapon">🔫 Pistola</div>
+</div>
 <div id="joy-zone"><div id="joy-knob"></div></div>
 <button id="btn-kame" onclick="lanzarKame()">⚡ KAME</button>
+<button id="btn-car" onclick="toggleAuto()">🚗 AUTO</button>
 <button id="btn-fire" ontouchstart="disparando=true" ontouchend="disparando=false" onmousedown="disparando=true" onmouseup="disparando=false">FUEGO</button>
 
 <div id="shop-modal">
   <div class="shop-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h2 style="margin:0;font-size:17px;color:#f59e0b;">🛒 TIENDA DE PODER B3TOX 💀</h2>
-      <button onclick="cerrarTienda()" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;">✕ Cerrar</button>
+      <h2 style="margin:0;font-size:16px;color:#f59e0b;">🛒 TIENDA DE PODER B3TOX 💀</h2>
+      <button onclick="cerrarTienda()" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;">✕</button>
     </div>
-    <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px;">Dinero del juego: <strong style="color:#10b981;">$<span id="shop-money">500</span></strong> · Equípate para dominar la ciudad</p>
+    <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px;">Saldo: <strong style="color:#10b981;">$<span id="shop-money">500</span></strong></p>
     <div class="tabs">
       <button class="tab-btn active" id="tab-armas" onclick="abrirTienda('armas')">🔫 Armas</button>
       <button class="tab-btn" id="tab-ropa" onclick="abrirTienda('ropa')">👕 Ropa</button>
@@ -59,72 +82,209 @@ canvas{display:block;width:100vw;height:100vh;}
     <div id="shop-list"></div>
   </div>
 </div>
+<script src="https://cloudflare.com"></script>
 <script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-window.addEventListener("resize", resize); resize();
+let audioCtx = null, radioTimer = null, radioPaso = 0;
+const EMISORAS = {
+  rap: { tempo: 160, kick: "1000001010000000", snare: "0000100000001000", notas: [110,0,110,130.8,0,98,0,110,110,0,146.8,130.8,0,98,0,0], wave: "sawtooth" },
+  rock80: { tempo: 120, kick: "1000100010001000", snare: "0010001000100010", notas: [164.8,164.8,196,220,164.8,164.8,246.9,220,196,196,220,246.9,293.6,246.9,220,196], wave: "square" },
+  reggaeton: { tempo: 155, kick: "1000100010001000", snare: "0001001000010010", notas: [130.8,0,0,155.5,0,0,130.8,0,174.6,0,0,155.5,0,0,116.5,0], wave: "triangle" },
+  trance: { tempo: 108, kick: "1000100010001000", snare: "0010001000100010", notas: [220,330,440,330,261.6,392,523.2,392,196,293.6,392,293.6,246.9,370,493.8,370], wave: "sawtooth" },
+  champeta: { tempo: 138, kick: "1001001010010010", snare: "0010010000100100", notas: [261.6,329.6,392,329.6,293.6,349.2,440,349.2,261.6,329.6,392,523.2,440,392,329.6,293.6], wave: "square" }
+};
+
+function tocarPulsoRadio(cfg, step){
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  if(cfg.kick[step] === "1"){
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+    g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.14);
+  }
+  if(cfg.snare[step] === "1"){
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = "triangle"; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+    g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.1);
+  }
+  const freq = cfg.notas[step];
+  if(freq > 0){
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = cfg.wave; osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.13);
+  }
+}
+
+function cambiarRadio(est){
+  if(radioTimer){ clearInterval(radioTimer); radioTimer = null; }
+  if(est === "off") return;
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  const cfg = EMISORAS[est];
+  radioPaso = 0;
+  radioTimer = setInterval(() => { tocarPulsoRadio(cfg, radioPaso); radioPaso = (radioPaso + 1) % 16; }, cfg.tempo);
+}
 
 const CATALOGO = {
   armas: [
-    { id:"pistol", nombre:"Pistola 9mm", desc:"Arma inicial estándar", poder:20, dano:25, cadencia:320, vel:11, color:"#facc15", rafaga:1, precio:0, vip:false },
-    { id:"uzi", nombre:"Subfusil UZI", desc:"Ráfaga rápida urbana", poder:45, dano:24, cadencia:120, vel:13, color:"#38bdf8", rafaga:1, precio:700, vip:false },
-    { id:"ak47", nombre:"Rifle Asalto AK-47", desc:"Alto impacto y alcance", poder:75, dano:52, cadencia:140, vel:15, color:"#4ade80", rafaga:1, precio:2500, vip:false },
-    { id:"elite_gun", nombre:"Cañón Élite B3TOX", desc:"Triple disparo perforante", poder:92, dano:95, cadencia:150, vel:18, color:"#f43f5e", rafaga:3, precio:4.99, vip:true },
-    { id:"minigun", nombre:"Minigun Plasma Dios", desc:"Destrucción masiva imparable", poder:100, dano:140, cadencia:90, vel:20, color:"#c084fc", rafaga:5, precio:9.99, vip:true }
+    { id:"pistol", nombre:"Pistola 9mm", desc:"Arma inicial", dano:30, cadencia:300, vel:1.6, color:0xfacc15, rafaga:1, precio:0, vip:false },
+    { id:"uzi", nombre:"Subfusil UZI", desc:"Ráfaga rápida", dano:28, cadencia:120, vel:1.9, color:0x38bdf8, rafaga:1, precio:700, vip:false },
+    { id:"ak47", nombre:"Rifle AK-47", desc:"Alto calibre", dano:60, cadencia:140, vel:2.2, color:0x4ade80, rafaga:1, precio:2500, vip:false },
+    { id:"elite_gun", nombre:"Cañón Élite B3TOX", desc:"Triple disparo", dano:110, cadencia:140, vel:2.5, color:0xf43f5e, rafaga:3, precio:4.99, vip:true },
+    { id:"minigun", nombre:"Minigun Plasma Dios", desc:"5 rayos simultáneos", dano:160, cadencia:95, vel:2.8, color:0xc084fc, rafaga:5, precio:9.99, vip:true }
   ],
   ropa: [
-    { id:"ropa_base", nombre:"Ropa Urbana Básica", desc:"100 HP máximos", poder:15, maxHp:100, speedBonus:0, colorTraje:"#3b82f6", precio:0, vip:false },
-    { id:"chaleco", nombre:"Chaleco Táctico Negro", desc:"160 HP + Velocidad ligera", poder:50, maxHp:160, speedBonus:0.5, colorTraje:"#1e293b", precio:1200, vip:false },
-    { id:"kevlar_vip", nombre:"Traje Blindado Kevlar", desc:"240 HP + Velocidad +1.0", poder:80, maxHp:240, speedBonus:1.0, colorTraje:"#10b981", precio:2.99, vip:true },
-    { id:"armadura_oro", nombre:"Armadura Cibernética Oro", desc:"350 HP + Blindaje pesado", poder:100, maxHp:350, speedBonus:1.4, colorTraje:"#f59e0b", precio:6.99, vip:true }
+    { id:"ropa_base", nombre:"Ropa Urbana", desc:"100 HP máximos", maxHp:100, speedBonus:0, colorTraje:0x2563eb, precio:0, vip:false },
+    { id:"chaleco", nombre:"Chaleco Táctico", desc:"160 HP + Vel.", maxHp:160, speedBonus:0.06, colorTraje:0x1e293b, precio:1200, vip:false },
+    { id:"kevlar_vip", nombre:"Traje Kevlar VIP", desc:"240 HP + Vel.", maxHp:240, speedBonus:0.12, colorTraje:0x10b981, precio:2.99, vip:true },
+    { id:"armadura_oro", nombre:"Armadura Dorada", desc:"350 HP + Blindaje", maxHp:350, speedBonus:0.18, colorTraje:0xf59e0b, precio:6.99, vip:true }
   ],
   inmunidad: [
-    { id:"sin_escudo", nombre:"Sin Protección Extra", desc:"Recibes 100% del daño", poder:10, reduccion:0, regen:0, precio:0, vip:false },
-    { id:"escudo_plata", nombre:"Campo Energía 50%", desc:"Reduce daño 50% + Regen lenta", poder:60, reduccion:0.50, regen:0.04, precio:3.99, vip:true },
-    { id:"inmortal_vip", nombre:"Inmunidad Total B3TOX", desc:"Reduce daño 88% + Regen rápida", poder:100, reduccion:0.88, regen:0.15, precio:7.99, vip:true }
+    { id:"sin_escudo", nombre:"Sin Escudo", desc:"Daño normal", reduccion:0, regen:0, precio:0, vip:false },
+    { id:"escudo_plata", nombre:"Escudo Energía 50%", desc:"-50% daño + Regen", reduccion:0.5, regen:0.04, precio:3.99, vip:true },
+    { id:"inmortal_vip", nombre:"Inmunidad Total", desc:"-88% daño + Regen", reduccion:0.88, regen:0.15, precio:7.99, vip:true }
   ],
   poderes: [
-    { id:"sin_poder", nombre:"Sin Ki Desbloqueado", desc:"Combate físico normal", poder:10, multDano:1, kame:false, aura:"", precio:0, vip:false },
-    { id:"ssj_aura", nombre:"Aura Super Saiyajin", desc:"Daño x2 + Velocidad + Aura Dorada", poder:85, multDano:2.0, kame:false, aura:"#facc15", precio:5.99, vip:true },
-    { id:"kamehameha", nombre:"Modo Dios + Kamehameha", desc:"Daño x3 + Rayo Kamehameha", poder:100, multDano:3.0, kame:true, aura:"#38bdf8", precio:8.99, vip:true }
+    { id:"sin_poder", nombre:"Normal", desc:"Sin Ki", multDano:1, kame:false, aura:0, precio:0, vip:false },
+    { id:"ssj_aura", nombre:"Aura Super Saiyajin", desc:"Daño x2 + Aura Oro", multDano:2, kame:false, aura:0xfacc15, precio:5.99, vip:true },
+    { id:"kamehameha", nombre:"Modo Dios + Kamehameha", desc:"Daño x3 + Rayo 3D", multDano:3, kame:true, aura:0x38bdf8, precio:8.99, vip:true }
   ]
 };
 
+const CIUDADES = {
+  "Dubai": { cielo: 0xf59e0b, niebla: 0x451a03, edificio: 0x0ea5e9, hMin: 26, hMax: 68, hito: "torre_dubai" },
+  "New York": { cielo: 0x1e293b, niebla: 0x0f172a, edificio: 0x475569, hMin: 22, hMax: 58, hito: "empire" },
+  "Paris": { cielo: 0x38bdf8, niebla: 0x1e3a8a, edificio: 0xd6d3d1, hMin: 14, hMax: 28, hito: "eiffel" },
+  "Madrid": { cielo: 0xfb923c, niebla: 0x7c2d12, edificio: 0xfef3c7, hMin: 14, hMax: 26, hito: "arco" },
+  "Barranquilla": { cielo: 0x0284c7, niebla: 0x0369a1, edificio: 0xf8fafc, hMin: 12, hMax: 26, hito: "ventana" },
+  "Miami": { cielo: 0xec4899, niebla: 0x500724, edificio: 0xfce7f3, hMin: 18, hMax: 44, hito: "palmeras" },
+  "California": { cielo: 0xf97316, niebla: 0x431407, edificio: 0xe2e8f0, hMin: 16, hMax: 38, hito: "puente" },
+  "Canada": { cielo: 0x7dd3fc, niebla: 0x0c4a6e, edificio: 0x334155, hMin: 20, hMax: 46, hito: "cn_tower" },
+  "Mexico": { cielo: 0x6366f1, niebla: 0x1e1b4b, edificio: 0xfde68a, hMin: 14, hMax: 32, hito: "angel" }
+};
 let dinero = parseInt(localStorage.getItem("b3tox_money") || "500");
-let kills = parseInt(localStorage.getItem("b3tox_kills") || "0");
 let owned = JSON.parse(localStorage.getItem("b3tox_owned") || '["pistol","ropa_base","sin_escudo","sin_poder"]');
 let eq = JSON.parse(localStorage.getItem("b3tox_eq") || '{"armas":"pistol","ropa":"ropa_base","inmunidad":"sin_escudo","poderes":"sin_poder"}');
-let tabActual = "armas", disparando = false, ultimoDisparo = 0, ultimoKame = 0;
-
+let tabActual = "armas", disparando = false, ultimoDisparo = 0, enAuto = null;
 function getItem(cat){ return CATALOGO[cat].find(x => x.id === eq[cat]) || CATALOGO[cat][0]; }
 function guardar(){
   localStorage.setItem("b3tox_money", dinero);
-  localStorage.setItem("b3tox_kills", kills);
   localStorage.setItem("b3tox_owned", JSON.stringify(owned));
   localStorage.setItem("b3tox_eq", JSON.stringify(eq));
 }
 
-const player = { x: 1000, y: 1000, r: 16, ang: 0, hp: 100 };
-const balas = [], rayos = [], enemigos = [], billetes = [];
-const edificios = [
-  {x:650,y:650,w:220,h:180},{x:1150,y:650,w:240,h:180},
-  {x:650,y:1150,w:220,h:220},{x:1150,y:1150,w:240,h:220},
-  {x:300,y:850,w:180,h:260},{x:1520,y:850,w:180,h:260}
-];
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.5, 450);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.getElementById("canvas-wrap").appendChild(renderer.domElement);
+window.addEventListener("resize", () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-function nivelCiudad(){ return 1 + Math.floor(kills / 6); }
-for(let i=0;i<10;i++) spawnEnemigo();
-function spawnEnemigo(){
-  const lvl = nivelCiudad();
-  enemigos.push({
-    x: 350 + Math.random()*1300, y: 350 + Math.random()*1300,
-    r: 15, hp: 70 + lvl*25, maxHp: 70 + lvl*25,
-    speed: Math.min(3.3, 1.3 + lvl*0.18),
-    dano: 0.25 + lvl*0.08
-  });
+const ambLight = new THREE.AmbientLight(0xffffff, 0.75); scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.9); dirLight.position.set(60, 120, 40); scene.add(dirLight);
+const cityGroup = new THREE.Group(); scene.add(cityGroup);
+let cajasEdificios = [];
+
+function crearHumano3D(colorRopa, esMujer, esEnemigo){
+  const g = new THREE.Group();
+  const piel = new THREE.MeshLambertMaterial({ color: esEnemigo ? 0xef4444 : 0xf1c27d });
+  const traje = new THREE.MeshLambertMaterial({ color: colorRopa });
+  const pantalon = new THREE.MeshLambertMaterial({ color: esMujer ? 0xec4899 : 0x1e293b });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.6), traje); torso.position.y = 1.9; g.add(torso);
+  const cabeza = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), piel); cabeza.position.y = 3.05; g.add(cabeza);
+  if(esMujer){
+    const pelo = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.85), new THREE.MeshLambertMaterial({color:0x451a03}));
+    pelo.position.set(0, 3.0, -0.15); g.add(pelo);
+  }
+  const pIzq = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.2, 0.5), pantalon); pIzq.position.set(-0.3, 0.6, 0); g.add(pIzq);
+  const pDer = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.2, 0.5), pantalon); pDer.position.set(0.3, 0.6, 0); g.add(pDer);
+  g.userData = { torso, pIzq, pDer };
+  return g;
 }
 
+function crearAuto3D(colorAuto){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 6.2), new THREE.MeshLambertMaterial({ color: colorAuto }));
+  body.position.y = 0.9; g.add(body);
+  const cabina = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.9, 3.2), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+  cabina.position.set(0, 1.85, -0.3); g.add(cabina);
+  const luzMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.2), luzMat); f1.position.set(-1, 0.9, 3.12); g.add(f1);
+  const f2 = f1.clone(); f2.position.x = 1; g.add(f2);
+  return g;
+}
+
+function cambiarCiudad(nombre){
+  const cfg = CIUDADES[nombre] || CIUDADES["Dubai"];
+  scene.background = new THREE.Color(cfg.cielo);
+  scene.fog = new THREE.Fog(cfg.niebla, 70, 260);
+  while(cityGroup.children.length) cityGroup.remove(cityGroup.children[0]);
+  cajasEdificios = [];
+
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
+  suelo.rotation.x = -Math.PI/2; cityGroup.add(suelo);
+
+  const calleMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  const lineaMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  for(let i=-160; i<=160; i+=40){
+    const c1 = new THREE.Mesh(new THREE.PlaneGeometry(12, 420), calleMat); c1.rotation.x = -Math.PI/2; c1.position.set(i, 0.05, 0); cityGroup.add(c1);
+    const l1 = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 420), lineaMat); l1.rotation.x = -Math.PI/2; l1.position.set(i, 0.08, 0); cityGroup.add(l1);
+    const c2 = new THREE.Mesh(new THREE.PlaneGeometry(420, 12), calleMat); c2.rotation.x = -Math.PI/2; c2.position.set(0, 0.06, i); cityGroup.add(c2);
+  }
+
+  for(let bx=-140; bx<=140; bx+=40){
+    for(let bz=-140; bz<=140; bz+=40){
+      if(Math.abs(bx) < 25 && Math.abs(bz) < 25) continue;
+      const esCasa = (Math.abs(bx + bz) % 80 === 0);
+      const h = esCasa ? 7 : (cfg.hMin + Math.random()*(cfg.hMax - cfg.hMin));
+      const w = esCasa ? 14 : 20;
+      const mat = new THREE.MeshLambertMaterial({ color: esCasa ? 0xfbbf24 : cfg.edificio });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat);
+      mesh.position.set(bx, h/2, bz);
+      cityGroup.add(mesh);
+      if(esCasa){
+        const techo = new THREE.Mesh(new THREE.ConeGeometry(11, 5, 4), new THREE.MeshLambertMaterial({ color: 0xb91c1c }));
+        techo.position.set(bx, h + 2.5, bz); techo.rotation.y = Math.PI/4; cityGroup.add(techo);
+      }
+      cajasEdificios.push({ x: bx, z: bz, r: w/2 + 1.5 });
+    }
+  }
+
+  const hitoMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+  const hito = new THREE.Mesh(
+    cfg.hito === "eiffel" ? new THREE.ConeGeometry(8, 55, 4) :
+    cfg.hito === "ventana" ? new THREE.TorusGeometry(12, 2.2, 8, 24) :
+    new THREE.CylinderGeometry(2, 6, 65, 8), hitoMat
+  );
+  hito.position.set(0, 26, -32); cityGroup.add(hito);
+}
+cambiarCiudad("Dubai");
+
+const playerMesh = crearHumano3D(getItem("ropa").colorTraje, false, false);
+scene.add(playerMesh);
+const auraMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+auraMesh.rotation.x = -Math.PI/2; auraMesh.position.y = 0.15; auraMesh.visible = false; scene.add(auraMesh);
+
+const player = { x: 0, z: 12, ang: 0, hp: 100 };
+const autos = [], peatones = [], balas = [], rayos = [];
+const coloresAuto = [0xef4444, 0x38bdf8, 0xf59e0b, 0x10b981, 0xe2e8f0, 0xa855f7];
+for(let i=0;i<8;i++){
+  const car = crearAuto3D(coloresAuto[i % coloresAuto.length]);
+  car.position.set(-120 + i*40, 0, (i%2===0 ? -40 : 40));
+  scene.add(car);
+  autos.push({ mesh: car, axis: i%2===0 ? "x" : "z", dir: i%2===0 ? 1 : -1, speed: 0.35 });
+}
+for(let i=0;i<18;i++){
+  const esMujer = i % 2 === 0;
+  const esEnemigo = i % 3 === 0;
+  const p = crearHumano3D(esEnemigo ? 0xdc2626 : (esMujer ? 0xf472b6 : 0x38bdf8), esMujer, esEnemigo);
+  p.position.set(-100 + Math.random()*200, 0, -100 + Math.random()*200);
+  scene.add(p);
+  peatones.push({ mesh: p, esEnemigo, hp: 90, ang: Math.random()*Math.PI*2, speed: esEnemigo ? 0.16 : 0.09 });
+}
 let joy = { active:false, dx:0, dy:0 };
 const jZone = document.getElementById("joy-zone"), jKnob = document.getElementById("joy-knob");
 function moverJoy(e){
@@ -140,175 +300,149 @@ function moverJoy(e){
 jZone.addEventListener("touchstart", e => { joy.active=true; moverJoy(e); });
 jZone.addEventListener("touchmove", e => { if(joy.active) moverJoy(e); });
 jZone.addEventListener("touchend", () => { joy.active=false; joy.dx=0; joy.dy=0; jKnob.style.transform="translate(0,0)"; });
+
+function toggleAuto(){
+  if(enAuto){
+    player.x = enAuto.mesh.position.x + 3; player.z = enAuto.mesh.position.z;
+    playerMesh.visible = true; enAuto = null;
+    document.getElementById("btn-car").innerText = "🚗 AUTO";
+    return;
+  }
+  for(let c of autos){
+    if(Math.hypot(player.x - c.mesh.position.x, player.z - c.mesh.position.z) < 7){
+      enAuto = c; playerMesh.visible = false;
+      document.getElementById("btn-car").innerText = "🚶 BAJAR";
+      return;
+    }
+  }
+  alert("Acércate a un auto en la calle para subirte.");
+}
+
 function abrirTienda(cat){
   tabActual = cat || tabActual;
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("tab-" + tabActual).classList.add("active");
   document.getElementById("shop-money").innerText = dinero;
   document.getElementById("shop-list").innerHTML = CATALOGO[tabActual].map(it => {
-    const tiene = owned.includes(it.id);
-    const puesto = eq[tabActual] === it.id;
-    let btn = "";
-    if(puesto) btn = `<button class="btn-buy btn-eq">EQUIPADO</button>`;
-    else if(tiene) btn = `<button class="btn-buy" onclick="equiparItem('${tabActual}','${it.id}')">EQUIPAR</button>`;
-    else if(it.vip) btn = `<button class="btn-buy btn-vip" onclick="comprarReal('${tabActual}','${it.id}',${it.precio})">💳 $${it.precio} USD</button>`;
-    else btn = `<button class="btn-buy" onclick="comprarJuego('${tabActual}','${it.id}',${it.precio})">💵 $${it.precio}</button>`;
-    return `<div class="w-card ${it.vip?'vip':''}">
-      <div><strong>${it.nombre}</strong><br><small style="color:#94a3b8;">${it.desc}</small>
-      <div class="bar-bg"><div class="bar-fill" style="width:${it.poder}%;background:${it.vip?'#f59e0b':'#10b981'}"></div></div></div>
-      ${btn}
-    </div>`;
+    const tiene = owned.includes(it.id), puesto = eq[tabActual] === it.id;
+    let btn = puesto ? `<button class="btn-buy btn-eq">EQUIPADO</button>` :
+      tiene ? `<button class="btn-buy" onclick="equiparItem('${tabActual}','${it.id}')">EQUIPAR</button>` :
+      it.vip ? `<button class="btn-buy btn-vip" onclick="comprarReal('${tabActual}','${it.id}',${it.precio})">💳 $${it.precio} USD</button>` :
+      `<button class="btn-buy" onclick="comprarJuego('${tabActual}','${it.id}',${it.precio})">💵 $${it.precio}</button>`;
+    return `<div class="w-card ${it.vip?'vip':''}"><div><strong>${it.nombre}</strong><br><small style="color:#94a3b8;">${it.desc}</small></div>${btn}</div>`;
   }).join("");
   document.getElementById("shop-modal").style.display = "block";
 }
 function cerrarTienda(){ document.getElementById("shop-modal").style.display = "none"; }
 function equiparItem(cat, id){
   eq[cat] = id;
-  if(cat === "ropa") player.hp = getItem("ropa").maxHp;
+  const ropa = getItem("ropa");
+  playerMesh.userData.torso.material.color.setHex(ropa.colorTraje);
+  if(cat === "ropa") player.hp = ropa.maxHp;
   guardar(); abrirTienda(cat);
 }
-function comprarJuego(cat, id, precio){
-  if(dinero >= precio){ dinero -= precio; owned.push(id); equiparItem(cat, id); }
-  else alert("Dinero insuficiente. ¡Derrota más enemigos o adquiere equipo Élite en la tienda!");
-}
-function comprarReal(cat, id, usd){
-  alert("Pasarela Google Play / App Store ($" + usd + " USD). ¡Activado en modo prueba para que sientas su poder!");
-  owned.push(id); equiparItem(cat, id);
-}
+function comprarJuego(cat, id, p){ if(dinero >= p){ dinero -= p; owned.push(id); equiparItem(cat, id); } else alert("Saldo insuficiente."); }
+function comprarReal(cat, id, usd){ alert("Pasarela de pago ($" + usd + " USD). ¡Activado!"); owned.push(id); equiparItem(cat, id); }
 
 function lanzarKame(){
-  if(Date.now() - ultimoKame < 3500) return;
-  ultimoKame = Date.now();
-  rayos.push({ x:player.x, y:player.y, ang:player.ang, vida:22 });
-  enemigos.forEach(e => {
-    const dx = e.x - player.x, dy = e.y - player.y;
-    const dist = Math.hypot(dx, dy);
-    const diffAng = Math.abs(Math.atan2(dy, dx) - player.ang);
-    if(dist < 480 && (diffAng < 0.35 || diffAng > Math.PI*2 - 0.35)) e.hp -= 500;
-  });
+  const rayo = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 45, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  rayo.rotation.z = Math.PI/2; rayo.rotation.y = -player.ang + Math.PI/2;
+  rayo.position.set(player.x + Math.sin(player.ang)*22, 2, player.z + Math.cos(player.ang)*22);
+  scene.add(rayo); rayos.push({ mesh: rayo, vida: 20 });
+  peatones.forEach(p => { if(Math.hypot(p.mesh.position.x - player.x, p.mesh.position.z - player.z) < 42) p.hp -= 500; });
 }
 
-function colisionEdificio(x, y, r){
-  return edificios.some(b => x+r > b.x && x-r < b.x+b.w && y+r > b.y && y-r < b.y+b.h);
+function chocaEdificio(x, z, r){
+  return cajasEdificios.some(b => Math.abs(x - b.x) < (b.r + r) && Math.abs(z - b.z) < (b.r + r));
 }
 
-function update(){
+function animar(){
+  requestAnimationFrame(animar);
   const arma = getItem("armas"), ropa = getItem("ropa"), esc = getItem("inmunidad"), poder = getItem("poderes");
   document.getElementById("btn-kame").style.display = poder.kame ? "block" : "none";
-
+  auraMesh.visible = !!poder.aura;
+  if(poder.aura){ auraMesh.material.color.setHex(poder.aura); auraMesh.position.set(player.x, 0.15, player.z); }
   if(player.hp < ropa.maxHp) player.hp = Math.min(ropa.maxHp, player.hp + esc.regen);
-  const velTotal = 3.5 + ropa.speedBonus + (poder.aura ? 1.1 : 0);
-  const nx = player.x + joy.dx * velTotal, ny = player.y + joy.dy * velTotal;
-  if(!colisionEdificio(nx, player.y, player.r)) player.x = Math.max(40, Math.min(1960, nx));
-  if(!colisionEdificio(player.x, ny, player.r)) player.y = Math.max(40, Math.min(1960, ny));
-  if(Math.hypot(joy.dx, joy.dy) > 0.1) player.ang = Math.atan2(joy.dy, joy.dx);
+
+  const mov = Math.hypot(joy.dx, joy.dy);
+  if(enAuto){
+    if(mov > 0.1){
+      player.ang = Math.atan2(joy.dx, joy.dy);
+      const nx = enAuto.mesh.position.x + Math.sin(player.ang)*0.75;
+      const nz = enAuto.mesh.position.z + Math.cos(player.ang)*0.75;
+      if(!chocaEdificio(nx, nz, 2.5)){ enAuto.mesh.position.x = nx; enAuto.mesh.position.z = nz; }
+      enAuto.mesh.rotation.y = player.ang;
+    }
+    player.x = enAuto.mesh.position.x; player.z = enAuto.mesh.position.z;
+  } else {
+    const vel = 0.34 + ropa.speedBonus + (poder.aura ? 0.12 : 0);
+    if(mov > 0.1){
+      player.ang = Math.atan2(joy.dx, joy.dy);
+      const nx = player.x + Math.sin(player.ang)*vel, nz = player.z + Math.cos(player.ang)*vel;
+      if(!chocaEdificio(nx, nz, 1.2)){ player.x = nx; player.z = nz; }
+      playerMesh.userData.pIzq.rotation.x = Math.sin(Date.now()/90)*0.6;
+      playerMesh.userData.pDer.rotation.x = -Math.sin(Date.now()/90)*0.6;
+    }
+    playerMesh.position.set(player.x, 0, player.z);
+    playerMesh.rotation.y = player.ang;
+  }
+
+  autos.forEach(c => {
+    if(c === enAuto) return;
+    if(c.axis === "x"){ c.mesh.position.x += c.speed * c.dir; c.mesh.rotation.y = c.dir>0 ? Math.PI/2 : -Math.PI/2; if(Math.abs(c.mesh.position.x)>175) c.dir*=-1; }
+    else { c.mesh.position.z += c.speed * c.dir; c.mesh.rotation.y = c.dir>0 ? 0 : Math.PI; if(Math.abs(c.mesh.position.z)>175) c.dir*=-1; }
+  });
 
   if(disparando && Date.now() - ultimoDisparo > arma.cadencia){
     ultimoDisparo = Date.now();
     for(let i=0;i<arma.rafaga;i++){
-      const spread = (i - (arma.rafaga-1)/2) * 0.11;
-      balas.push({ x:player.x, y:player.y, vx:Math.cos(player.ang+spread)*arma.vel, vy:Math.sin(player.ang+spread)*arma.vel, dano:arma.dano*poder.multDano, color:arma.color, vida:48 });
+      const angB = player.ang + (i - (arma.rafaga-1)/2)*0.1;
+      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.35), new THREE.MeshBasicMaterial({ color: arma.color }));
+      bm.position.set(player.x, 2, player.z); scene.add(bm);
+      balas.push({ mesh: bm, vx: Math.sin(angB)*arma.vel, vz: Math.cos(angB)*arma.vel, dano: arma.dano*poder.multDano, vida: 45 });
     }
   }
-
   for(let i=balas.length-1;i>=0;i--){
-    const b = balas[i]; b.x += b.vx; b.y += b.vy; b.vida--;
-    if(b.vida<=0 || colisionEdificio(b.x, b.y, 4)){ balas.splice(i,1); continue; }
-    for(let j=enemigos.length-1;j>=0;j--){
-      const e = enemigos[j];
-      if(Math.hypot(b.x-e.x, b.y-e.y) < e.r+5){ e.hp -= b.dano; balas.splice(i,1); break; }
-    }
-  }
-
-  for(let j=enemigos.length-1;j>=0;j--){
-    const e = enemigos[j];
-    if(e.hp <= 0){
-      kills++;
-      billetes.push({ x:e.x, y:e.y, val: 140 + Math.floor(Math.random()*160) });
-      enemigos.splice(j,1); guardar(); setTimeout(spawnEnemigo, 1800); continue;
-    }
-    const d = Math.hypot(player.x-e.x, player.y-e.y);
-    if(d < 460 && d > 24){
-      const a = Math.atan2(player.y-e.y, player.x-e.x);
-      const ex = e.x + Math.cos(a)*e.speed, ey = e.y + Math.sin(a)*e.speed;
-      if(!colisionEdificio(ex, e.y, e.r)) e.x = ex;
-      if(!colisionEdificio(e.x, ey, e.r)) e.y = ey;
-    }
-    if(d <= 28){
-      player.hp -= e.dano * (1 - esc.reduccion);
-      if(player.hp <= 0){
-        alert("💀 ¡Has caído en B3TOX! Mejora tu ropa, escudo o poderes en la Tienda.");
-        player.hp = ropa.maxHp; player.x = 1000; player.y = 1000;
+    const b = balas[i]; b.mesh.position.x += b.vx; b.mesh.position.z += b.vz; b.vida--;
+    if(b.vida<=0 || chocaEdificio(b.mesh.position.x, b.mesh.position.z, 0.3)){ scene.remove(b.mesh); balas.splice(i,1); continue; }
+    for(let p of peatones){
+      if(Math.hypot(b.mesh.position.x - p.mesh.position.x, b.mesh.position.z - p.mesh.position.z) < 1.8){
+        p.hp -= b.dano; scene.remove(b.mesh); balas.splice(i,1); break;
       }
     }
   }
 
-  for(let i=billetes.length-1;i>=0;i--){
-    if(Math.hypot(player.x-billetes[i].x, player.y-billetes[i].y) < 32){
-      dinero += billetes[i].val; guardar(); billetes.splice(i,1);
+  peatones.forEach(p => {
+    if(p.hp <= 0){
+      dinero += 250; guardar();
+      p.hp = 100; p.mesh.position.set(-100 + Math.random()*200, 0, -100 + Math.random()*200);
     }
-  }
-  for(let i=rayos.length-1;i>=0;i--){ rayos[i].vida--; if(rayos[i].vida<=0) rayos.splice(i,1); }
+    const distP = Math.hypot(player.x - p.mesh.position.x, player.z - p.mesh.position.z);
+    if(p.esEnemigo && distP < 38){
+      p.ang = Math.atan2(player.x - p.mesh.position.x, player.z - p.mesh.position.z);
+      if(distP < 2.5 && !enAuto){
+        player.hp -= 0.35 * (1 - esc.reduccion);
+        if(player.hp <= 0){ player.hp = ropa.maxHp; player.x = 0; player.z = 12; }
+      }
+    } else if(Math.random() < 0.02){ p.ang += (Math.random()-0.5)*1.5; }
+    const px = p.mesh.position.x + Math.sin(p.ang)*p.speed, pz = p.mesh.position.z + Math.cos(p.ang)*p.speed;
+    if(!chocaEdificio(px, pz, 1)){ p.mesh.position.x = px; p.mesh.position.z = pz; } else { p.ang += Math.PI; }
+    p.mesh.rotation.y = p.ang;
+    p.mesh.userData.pIzq.rotation.x = Math.sin(Date.now()/120)*0.4;
+    p.mesh.userData.pDer.rotation.x = -Math.sin(Date.now()/120)*0.4;
+  });
 
-  document.getElementById("ui-lvl").innerText = nivelCiudad();
+  for(let i=rayos.length-1;i>=0;i--){ rayos[i].vida--; if(rayos[i].vida<=0){ scene.remove(rayos[i].mesh); rayos.splice(i,1); } }
+
+  camera.position.set(player.x, enAuto ? 24 : 18, player.z + (enAuto ? 26 : 20));
+  camera.lookAt(player.x, 1.5, player.z);
+
   document.getElementById("ui-hp").innerText = Math.ceil(player.hp) + "/" + ropa.maxHp;
   document.getElementById("ui-money").innerText = dinero;
   document.getElementById("ui-weapon").innerText = "🔫 " + arma.nombre;
+  renderer.render(scene, camera);
 }
-
-function draw(){
-  const ropa = getItem("ropa"), esc = getItem("inmunidad"), poder = getItem("poderes");
-  ctx.fillStyle = "#1f2937"; ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.save(); ctx.translate(canvas.width/2 - player.x, canvas.height/2 - player.y);
-
-  ctx.strokeStyle = "#374151"; ctx.lineWidth = 2;
-  for(let x=0;x<=2000;x+=100){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,2000); ctx.stroke(); }
-  for(let y=0;y<=2000;y+=100){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(2000,y); ctx.stroke(); }
-
-  edificios.forEach(b => {
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = "#475569"; ctx.strokeRect(b.x, b.y, b.w, b.h);
-  });
-
-  billetes.forEach(m => {
-    ctx.fillStyle = "#10b981"; ctx.fillRect(m.x-10, m.y-6, 20, 12);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.fillText("$", m.x-3, m.y+4);
-  });
-
-  enemigos.forEach(e => {
-    ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#000"; ctx.fillRect(e.x-15, e.y-24, 30, 4);
-    ctx.fillStyle = "#22c55e"; ctx.fillRect(e.x-15, e.y-24, 30*(e.hp/e.maxHp), 4);
-  });
-
-  rayos.forEach(r => {
-    ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.ang);
-    ctx.fillStyle = "rgba(56,189,248,0.75)"; ctx.fillRect(10, -22, 480, 44);
-    ctx.fillStyle = "#fff"; ctx.fillRect(10, -10, 480, 20);
-    ctx.restore();
-  });
-
-  balas.forEach(b => { ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI*2); ctx.fill(); });
-
-  if(poder.aura){
-    ctx.strokeStyle = poder.aura; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 8 + Math.sin(Date.now()/70)*3, 0, Math.PI*2); ctx.stroke();
-  }
-  if(esc.reduccion > 0){
-    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 14, 0, Math.PI*2); ctx.stroke();
-  }
-
-  ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.ang);
-  ctx.fillStyle = ropa.colorTraje; ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = "#e2e8f0"; ctx.fillRect(8, -4, 16, 8);
-  ctx.restore();
-
-  ctx.restore();
-  update();
-  requestAnimationFrame(draw);
-}
-draw();
+animar();
 </script>
 </body>
 </html>
